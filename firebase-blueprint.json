@@ -1,0 +1,404 @@
+{
+  "entities": {
+    "Investor": {
+      "title": "Investor",
+      "description": "Registered international investor profile, compliance status, and USD cash balance in integer cents.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredCurrency": { "type": "string", "enum": ["USD", "EUR", "GBP", "CHF", "JPY", "CAD", "AUD", "SGD", "AED"] },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "accountType": { "type": "string", "enum": ["individual", "business"] },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "kycStatus": { "type": "string", "enum": ["unverified", "pending_review", "approved", "rejected", "more_info_required"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "restricted"] },
+        "twoFactorEnabled": { "type": "boolean" },
+        "availableUsdBalanceCents": { "type": "integer" },
+        "totalInvestedCents": { "type": "integer" },
+        "realizedPnlCents": { "type": "integer" },
+        "notifyDeposits": { "type": "boolean" },
+        "notifyWithdrawals": { "type": "boolean" },
+        "notifySecurity": { "type": "boolean" },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "lastName", "email", "phone", "country", "preferredCurrency", "accountType", "kycStatus", "accountStatus", "twoFactorEnabled", "availableUsdBalanceCents", "totalInvestedCents", "realizedPnlCents", "createdAt", "updatedAt"]
+    },
+    "InvestorSecurity": {
+      "title": "InvestorSecurity",
+      "description": "Private 2FA TOTP configuration for an investor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "totpSecret": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "totpSecret", "enabled", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator with role-based permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["super_admin", "financial_admin", "compliance_admin", "support_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "KycApplication": {
+      "title": "KycApplication",
+      "description": "Identity verification (KYC/KYB) application submitted by an investor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "investorEmail": { "type": "string", "maxLength": 120 },
+        "investorName": { "type": "string", "maxLength": 160 },
+        "documentType": { "type": "string", "enum": ["passport", "national_id", "drivers_license", "corporate_registry"] },
+        "documentNumberMasked": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "issuingCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "dateOfBirth": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "taxResidencyCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sourceOfFunds": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "documentReference": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected", "more_info_required"] },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "reviewerNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "investorEmail", "investorName", "documentType", "documentNumberMasked", "issuingCountry", "dateOfBirth", "taxResidencyCountry", "sourceOfFunds", "documentReference", "status", "createdAt", "updatedAt"]
+    },
+    "SupportedAsset": {
+      "title": "SupportedAsset",
+      "description": "Admin-configured cryptocurrency asset supported on the platform.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "pattern": "^[A-Z0-9]{2,12}$", "maxLength": 12 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "networks": { "type": "array" },
+        "minDeposit": { "type": "number" },
+        "minWithdrawal": { "type": "number" },
+        "withdrawalFee": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "name", "networks", "minDeposit", "minWithdrawal", "withdrawalFee", "enabled", "description", "updatedAt"]
+    },
+    "InvestmentProduct": {
+      "title": "InvestmentProduct",
+      "description": "Configurable investment tier ($100 to $1,000,000) with fee structure and disclosed methodology.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tierOrder": { "type": "integer" },
+        "minAmountUsd": { "type": "number" },
+        "maxAmountUsd": { "type": "number" },
+        "managementFeePct": { "type": "number" },
+        "performanceFeePct": { "type": "number" },
+        "lockPeriodDays": { "type": "integer" },
+        "riskProfile": { "type": "string", "enum": ["Conservative", "Balanced", "Growth", "Institutional"] },
+        "methodologyNote": { "type": "string", "maxLength": 600 },
+        "termsSummary": { "type": "string", "maxLength": 600 },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "tierOrder", "minAmountUsd", "maxAmountUsd", "managementFeePct", "performanceFeePct", "lockPeriodDays", "riskProfile", "methodologyNote", "termsSummary", "enabled", "updatedAt"]
+    },
+    "Investment": {
+      "title": "Investment",
+      "description": "Individual investor allocation into an investment product and cryptocurrency.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "assetSymbol": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "amountUsdCents": { "type": "integer" },
+        "feeUsdCents": { "type": "integer" },
+        "netAmountUsdCents": { "type": "integer" },
+        "entryPriceUsd": { "type": "number" },
+        "assetQuantity": { "type": "number" },
+        "realizedPnlUsdCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "completed", "cancelled"] },
+        "riskAcknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "productId", "productName", "assetSymbol", "amountUsdCents", "feeUsdCents", "netAmountUsdCents", "entryPriceUsd", "assetQuantity", "realizedPnlUsdCents", "status", "riskAcknowledged", "createdAt", "updatedAt"]
+    },
+    "PortfolioHolding": {
+      "title": "PortfolioHolding",
+      "description": "Investor cryptocurrency holding position.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assetSymbol": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "assetName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "quantity": { "type": "number" },
+        "avgCostUsd": { "type": "number" },
+        "realizedPnlUsdCents": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "assetSymbol", "assetName", "quantity", "avgCostUsd", "realizedPnlUsdCents", "updatedAt"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "Cryptocurrency deposit request and blockchain verification state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assetSymbol": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "network": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "depositAddress": { "type": "string", "minLength": 10, "maxLength": 128 },
+        "amountCrypto": { "type": "number" },
+        "amountUsdCents": { "type": "integer" },
+        "txHash": { "type": "string", "maxLength": 128 },
+        "confirmations": { "type": "integer" },
+        "requiredConfirmations": { "type": "integer" },
+        "status": { "type": "string", "enum": ["awaiting_tx", "confirming", "verified", "flagged", "failed"] },
+        "verificationSource": { "type": "string", "maxLength": 80 },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "reviewerNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "assetSymbol", "network", "depositAddress", "amountCrypto", "amountUsdCents", "txHash", "confirmations", "requiredConfirmations", "status", "createdAt", "updatedAt"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "Cryptocurrency withdrawal request with 2FA verification and compliance status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assetSymbol": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "network": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "destinationAddress": { "type": "string", "minLength": 10, "maxLength": 128 },
+        "amountUsdCents": { "type": "integer" },
+        "networkFeeUsdCents": { "type": "integer" },
+        "netAmountUsdCents": { "type": "integer" },
+        "twoFactorVerified": { "type": "boolean" },
+        "riskScore": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "completed"] },
+        "txHash": { "type": "string", "maxLength": 128 },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "assetSymbol", "network", "destinationAddress", "amountUsdCents", "networkFeeUsdCents", "netAmountUsdCents", "twoFactorVerified", "riskScore", "status", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable financial transaction ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "entryType": { "type": "string", "enum": ["deposit", "withdrawal", "investment_purchase", "investment_sale", "fee", "realized_pnl", "adjustment"] },
+        "assetSymbol": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "amountUsdCents": { "type": "integer" },
+        "balanceBeforeCents": { "type": "integer" },
+        "balanceAfterCents": { "type": "integer" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "entryType", "assetSymbol", "amountUsdCents", "balanceBeforeCents", "balanceAfterCents", "referenceId", "description", "actorUid", "createdAt"]
+    },
+    "AccountAdjustment": {
+      "title": "AccountAdjustment",
+      "description": "Controlled administrative financial adjustment with documented reason and audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["balance_reconciliation", "fee_rebate", "fee_charge", "portfolio_correction", "realized_pnl_settlement", "deposit_reconciliation"] },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "previousValueCents": { "type": "integer" },
+        "newValueCents": { "type": "integer" },
+        "deltaCents": { "type": "integer" },
+        "supportingRef": { "type": "string", "maxLength": 120 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["applied", "pending_second_approval", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "category", "reason", "previousValueCents", "newValueCents", "deltaCents", "adminUid", "adminEmail", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Investor alert and platform notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["deposit", "withdrawal", "investment", "security", "kyc", "announcement"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "category", "title", "message", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and security event log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "actorRole", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global branding, legal disclosures, compliance rules, and fee policies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "sandboxNotice": { "type": "string", "maxLength": 500 },
+        "termsText": { "type": "string", "maxLength": 3000 },
+        "privacyText": { "type": "string", "maxLength": 3000 },
+        "riskDisclosureText": { "type": "string", "maxLength": 2000 },
+        "restrictedCountries": { "type": "array" },
+        "defaultDepositFeePct": { "type": "number" },
+        "defaultWithdrawalRiskThresholdUsd": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "brandName", "tagline", "supportEmail", "sandboxNotice", "termsText", "privacyText", "riskDisclosureText", "restrictedCountries", "defaultDepositFeePct", "defaultWithdrawalRiskThresholdUsd", "updatedAt"]
+    },
+    "LoginHistory": {
+      "title": "LoginHistory",
+      "description": "Account sign-in audit entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 120 },
+        "userAgent": { "type": "string", "maxLength": 200 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["success"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "email", "userAgent", "timezone", "status", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Investor support request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "investorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "investorEmail": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["account", "kyc", "deposit", "withdrawal", "investment", "security"] },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "investorUid", "investorEmail", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/investors/{uid}": {
+      "schema": { "$ref": "#/entities/Investor" },
+      "description": "Private investor profile and balance summary, readable/writable strictly by owner or authorized admin."
+    },
+    "/investors/{uid}/security/{docId}": {
+      "schema": { "$ref": "#/entities/InvestorSecurity" },
+      "description": "Investor 2FA TOTP configuration, strictly isolated to owner and super admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator directory and role assignments."
+    },
+    "/kycApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/KycApplication" },
+      "description": "Investor identity verification submissions."
+    },
+    "/supportedAssets/{symbol}": {
+      "schema": { "$ref": "#/entities/SupportedAsset" },
+      "description": "Publicly readable supported cryptocurrency configurations managed by admins."
+    },
+    "/investmentProducts/{productId}": {
+      "schema": { "$ref": "#/entities/InvestmentProduct" },
+      "description": "Publicly readable investment packages ($100-$1,000,000) managed by admins."
+    },
+    "/investments/{investmentId}": {
+      "schema": { "$ref": "#/entities/Investment" },
+      "description": "Investor capital allocations into investment packages."
+    },
+    "/portfolioHoldings/{holdingId}": {
+      "schema": { "$ref": "#/entities/PortfolioHolding" },
+      "description": "Investor cryptocurrency positions."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/Deposit" },
+      "description": "Cryptocurrency deposit records and blockchain confirmation tracking."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/Withdrawal" },
+      "description": "Cryptocurrency withdrawal requests and approval workflow."
+    },
+    "/ledgerEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable financial transaction ledger entries."
+    },
+    "/adjustments/{adjustmentId}": {
+      "schema": { "$ref": "#/entities/AccountAdjustment" },
+      "description": "Controlled administrative financial adjustments with mandatory reason."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Investor notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative and security audit logs."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform configuration, branding, fees, and legal disclosures."
+    },
+    "/loginHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/LoginHistory" },
+      "description": "Authentication session history."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Investor support tickets."
+    }
+  }
+}

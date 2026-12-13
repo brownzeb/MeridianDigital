@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Digital",
+  "description": "International cryptocurrency asset management, institutional portfolio oversight, and verified custody infrastructure platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
